@@ -204,7 +204,7 @@ for (const semester of SEMESTERS) {
   // `searchTopK` must reproduce the palette's old "filter everything, then take
   // the first 8 in dataset order" exactly — same objects, same order.
   for (const query of searchQueries(semester)) {
-    for (const k of [1, 8, 50]) {
+    for (const k of [0, 0.5, 1, 1.5, 8, 50, NaN]) {
       const expected = refCommandSearch(electives, query, k);
       const actual = searchTopK(electives, query, k);
       checked++;
