@@ -1085,6 +1085,12 @@
   contain-intrinsic-size: auto 15rem;
 }
 
+/* Measure real row heights for a palette jump. Replacing placeholders mid-scroll
+ * can otherwise move the selected card entirely past the viewport. */
+.cutoff-electiveDashboard115:has(> .cutoff-electiveDashboard59) > .cutoff-electiveDashboard60 {
+  content-visibility: visible;
+}
+
 /* The static list stays in the document until a filter replaces it. */
 html[data-results="live"] #cutoff-server-results {
   display: none;
