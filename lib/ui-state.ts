@@ -262,10 +262,8 @@ export function paletteReducer(state: PaletteState, action: PaletteAction): Pale
         return state.selectedIndex === 0 ? state : { query: state.query, selectedIndex: 0 };
       }
       const last = action.count - 1;
-      const selectedIndex =
-        action.direction === "next"
-          ? Math.min(state.selectedIndex + 1, last)
-          : Math.max(state.selectedIndex - 1, 0);
+      const step = action.direction === "next" ? 1 : -1;
+      const selectedIndex = Math.min(last, Math.max(0, state.selectedIndex + step));
       if (selectedIndex === state.selectedIndex) return state;
       return { query: state.query, selectedIndex };
     }

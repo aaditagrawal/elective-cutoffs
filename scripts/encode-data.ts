@@ -102,11 +102,10 @@ for (const semester of SEMESTERS) {
     students: rows.map((e) => e.students),
   };
 
-  const encoded = JSON.stringify(compact);
-  writeFileSync(outPath, encoded + "\n");
+  const after = Buffer.from(JSON.stringify(compact) + "\n", "utf8");
+  writeFileSync(outPath, after);
 
   const before = readFileSync(sourcePath);
-  const after = Buffer.from(encoded, "utf8");
   const pct = (a: number, b: number) => ((1 - b / a) * 100).toFixed(1) + "%";
   console.log(
     `${semester.padEnd(8)} ${rows.length} electives  ` +
