@@ -9,12 +9,12 @@
  * optimizer can't win by skipping work.
  */
 import { semesterDatasets, filterElectives, getStats, type Elective } from "@/lib/electives";
+import { nextBatchSize } from "./calibration";
 import { refFilterElectives, refGetStats } from "./reference-impl";
 import { benchKeystrokes, SEMESTERS } from "./scenarios";
 
 const BATCHES = 12;
 const MIN_BATCH_MS = 60;
-const MAX_ITERS = 1 << 22;
 
 let sink = 0;
 
@@ -46,15 +46,9 @@ function measure(label: string, fn: () => number): Result {
   for (;;) {
     const t0 = performance.now();
     for (let i = 0; i < iters; i++) fn();
-    const dt = performance.now() - t0;
-    if (dt >= MIN_BATCH_MS || iters >= MAX_ITERS) break;
-    // Clamp before assigning, not after: an extremely fast case with a near-zero
-    // `dt` can otherwise scale `iters` far past the cap and run one enormous
-    // batch before the guard above gets a chance to stop it.
-    iters = Math.min(
-      MAX_ITERS,
-      Math.max(iters * 2, Math.ceil((iters * MIN_BATCH_MS) / Math.max(dt, 0.01))),
-    );
+    const next = nextBatchSize(iters, performance.now() - t0, MIN_BATCH_MS);
+    if (next === iters) break;
+    iters = next;
   }
 
   let best = Infinity;

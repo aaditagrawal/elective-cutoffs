@@ -145,7 +145,8 @@ export default function ElectiveDashboard({ initialChrome }: { initialChrome: Da
     clearHighlight,
   );
 
-  useEffect(() => {
+  // Apply the same grid layout as LiveResults before the scroll effect measures it.
+  useLayoutEffect(() => {
     if (!serverList || highlightElementId === null) return;
     const element = document.getElementById(highlightElementId);
     if (!element) return;

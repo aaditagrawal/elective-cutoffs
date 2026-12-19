@@ -11,6 +11,7 @@
  * and the size of the tree they avoid rebuilding.
  */
 import { semesterDatasets, searchTopK, getCoursePageUrl } from "@/lib/electives";
+import { nextBatchSize } from "./calibration";
 import { refCommandSearch, refGetCoursePageUrl } from "./reference-impl";
 import { benchKeystrokes, SEMESTERS } from "./scenarios";
 
@@ -25,9 +26,9 @@ function measure(fn: () => number): number {
   for (;;) {
     const t0 = performance.now();
     for (let i = 0; i < iters; i++) fn();
-    const dt = performance.now() - t0;
-    if (dt >= MIN_BATCH_MS || iters > 1 << 22) break;
-    iters = Math.max(iters * 2, Math.ceil((iters * MIN_BATCH_MS) / Math.max(dt, 0.01)));
+    const next = nextBatchSize(iters, performance.now() - t0, MIN_BATCH_MS);
+    if (next === iters) break;
+    iters = next;
   }
   let best = Infinity;
   for (let b = 0; b < BATCHES; b++) {

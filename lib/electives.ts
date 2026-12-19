@@ -781,7 +781,7 @@ export function filterElectives(
  * The first `k` electives matching `query`, in dataset order — the command
  * palette's shape of search.
  *
- * Equivalent to filtering everything and taking `.slice(0, k)`, but it stops as
+ * For nonnegative limits, equivalent to filtering and taking `.slice(0, k)`, but it stops as
  * soon as it has `k` matches instead of scanning the whole dataset to throw most
  * of the work away. It also deliberately does not touch the incremental-narrowing
  * cache: the palette's query and the main list's query are independent pieces of
@@ -789,19 +789,20 @@ export function filterElectives(
  * evict the other's.
  */
 export function searchTopK(electives: Elective[], query: string, k: number): Elective[] {
-  if (k <= 0) return [];
+  const limit = Math.trunc(k);
+  if (limit <= 0 || Number.isNaN(limit)) return [];
 
   const index = getIndex(electives);
   const { n, haystack } = index;
 
-  if (query.length === 0) return electives.slice(0, k);
+  if (query.length === 0) return electives.slice(0, limit);
 
   const q = query.toLowerCase();
   const out: Elective[] = [];
 
   // Separator-bearing queries can't use the concatenated haystack; see `searchHits`.
   if (q.indexOf(SEP) !== -1) {
-    for (let i = 0; i < n && out.length < k; i++) {
+    for (let i = 0; i < n && out.length < limit; i++) {
       const e = electives[i];
       if (
         e.name.toLowerCase().includes(q) ||
@@ -847,7 +848,7 @@ export function searchTopK(electives: Elective[], query: string, k: number): Ele
       bits ^= lowest;
       if (!needsVerify || haystack[i].indexOf(q) !== -1) {
         out.push(electives[i]);
-        if (out.length === k) return out;
+        if (out.length === limit) return out;
       }
     }
   }
